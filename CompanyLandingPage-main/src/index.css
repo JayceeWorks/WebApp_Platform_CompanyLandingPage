@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --color-amber: #F5A623;
+  --color-amber-light: #FFD07B;
+  --color-charcoal: #0E1117;
+  --color-charcoal-2: #161B25;
+  --color-charcoal-3: #1E2533;
+  --color-steel: #2C3547;
+  --color-muted: #8A95A8;
+  --color-light: #E8ECF4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-charcoal);
+  color: var(--color-light);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track { background: var(--color-charcoal); }
+::-webkit-scrollbar-thumb { background: var(--color-steel); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-amber); }
