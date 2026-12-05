@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import gjsLogo from './assets/gjs-logo.png'
+import ContactSection from './ContactSection'
 import substationImg from '../images/Tramsmission.jpeg'
 import buildingAutomationImg from '../images/smart-home-control-panel-2.jpg'
 import industrialAutomationImg from '../images/controlPanel.jpeg'
@@ -550,9 +551,9 @@ export default function App() {
                 <img
                   src={item.img}
                   alt={item.alt}
-                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+                  className="w-full h-full object-cover saturate-[1.15] contrast-[1.05] brightness-105 group-hover:saturate-[1.3] group-hover:scale-105 transition-all duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0E1117] via-[#0E1117]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0E1117]/90 via-transparent to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6">
                   <h3
                     style={{ fontFamily: 'Barlow Condensed, sans-serif' }}
@@ -570,7 +571,6 @@ export default function App() {
 
       {/* ── CTA ── */}
       <section
-        id="contact"
         className="py-32 relative overflow-hidden"
         style={{ background: '#F5A623' }}
       >
@@ -594,10 +594,10 @@ export default function App() {
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <a
-              href="mailto:info@gjsgroup.com"
+              href="#contact"
               className="bg-[#0E1117] text-[#F5A623] px-10 py-4 font-bold tracking-widest uppercase text-sm hover:bg-[#161B25] transition-colors duration-200"
             >
-              Contact Us
+              Send an Enquiry
             </a>
             <a
               href="#services"
@@ -608,6 +608,11 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {/* ── Contact / Enquiry ── */}
+      <ContactSection
+        serviceOptions={[...SERVICES.map(s => s.title), ...AUTOMATION.map(a => a.title)]}
+      />
 
       {/* ── Footer ── */}
       <footer className="bg-[#0E1117] border-t border-[#2C3547] py-12">
@@ -621,7 +626,12 @@ export default function App() {
                 <span style={{ fontFamily: 'Barlow Condensed, sans-serif' }} className="font-bold text-white text-base tracking-widest uppercase">GJS Group</span>
               </div>
               <p className="text-[#8A95A8] text-xs">Yellow Space International Contracting and Consultants Pvt. Ltd.</p>
-              <p className="text-[#8A95A8] text-xs mt-0.5">Headquartered in Tamil Nadu, India</p>
+              <p className="text-[#8A95A8] text-xs mt-0.5">Ramanathapuram, Tamil Nadu, India</p>
+              <p className="text-[#8A95A8] text-xs mt-0.5">
+                <a href="tel:+919042549528" className="hover:text-[#F5A623]">India +91 90425 49528</a>
+                {' · '}
+                <a href="tel:+96891912744" className="hover:text-[#F5A623]">Oman +968 9191 2744</a>
+              </p>
             </div>
 
             <div className="flex flex-wrap gap-6">
