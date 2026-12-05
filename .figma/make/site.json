@@ -1,0 +1,11 @@
+{
+  "title": "GJS Group",
+  "description": "GJS Group – electro-mechanical contracting and consultancy services. Yellow Space International Contracting and Consultants Pvt. Ltd.",
+  "robots": {
+    "index": true
+  },
+  "accessibility": {
+    "addBypassLinks": true,
+    "ignoreReducedMotion": false
+  }
+}
