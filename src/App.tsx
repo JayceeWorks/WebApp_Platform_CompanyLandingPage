@@ -1,7 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import gjsLogo from './assets/gjs-logo.png'
+import substationImg from '../images/Tramsmission.jpeg'
+import buildingAutomationImg from '../images/smart-home-control-panel-2.jpg'
+import industrialAutomationImg from '../images/controlPanel.jpeg'
 
 const NAV_LINKS = ['Services', 'About', 'Projects', 'Contact']
+
+// Every image in /images is picked up automatically for the hero slideshow
+// (top level only — subfolders are not included).
+const HERO_SLIDES = Object.values(
+  import.meta.glob<string>('../images/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', {
+    eager: true,
+    import: 'default',
+  }),
+)
+
+// About-section slideshow: the original About photo first, then the same /images photos.
+const ABOUT_SLIDES = [
+  'https://images.unsplash.com/photo-1578776349090-de61da00ff1a?w=800&h=1000&fit=crop&auto=format',
+  ...HERO_SLIDES,
+]
+
+const SLIDE_INTERVAL_MS = 5000
+
+/** Cycles through `count` slides every SLIDE_INTERVAL_MS; restarts the timer after a manual jump. */
+function useSlideshow(count: number) {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    if (count < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => {
+      setIndex(i => (i + 1) % count)
+    }, SLIDE_INTERVAL_MS)
+    return () => window.clearInterval(id)
+  }, [count, index])
+
+  return [index, setIndex] as const
+}
 
 const SERVICES = [
   {
@@ -36,6 +72,30 @@ const SERVICES = [
   },
 ]
 
+const AUTOMATION = [
+  {
+    title: 'Substation Automation',
+    img: substationImg,
+    alt: 'Outdoor electrical substation switchyard',
+    desc: 'Protection, control and monitoring for HV and MV substations — engineered for reliability and remote operation.',
+    points: ['SCADA & HMI systems', 'IEC 61850 protection & control', 'RTUs & remote monitoring'],
+  },
+  {
+    title: 'Building Automation',
+    img: buildingAutomationImg,
+    alt: 'Smart building control panel mounted on a wall',
+    desc: 'Intelligent building management for offices, hospitals, malls and residences — lighting, HVAC, security and energy controlled from one platform.',
+    points: ['BMS & HVAC control', 'Lighting & access control', 'Energy monitoring'],
+  },
+  {
+    title: 'Industrial Automation',
+    img: industrialAutomationImg,
+    alt: 'Industrial electrical control and switchgear room',
+    desc: 'PLC, DCS and SCADA solutions with custom control panels that raise productivity, safety and uptime.',
+    points: ['PLC & DCS systems', 'MCC & control panels', 'Process monitoring'],
+  },
+]
+
 const STATS = [
   { value: '100+', label: 'Engineering Professionals' },
   { value: '5+', label: 'Years of Delivery' },
@@ -52,6 +112,8 @@ const VALUES = [
 
 export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [slide, setSlide] = useSlideshow(HERO_SLIDES.length)
+  const [aboutSlide, setAboutSlide] = useSlideshow(ABOUT_SLIDES.length)
 
   return (
     <div className="min-h-screen bg-[#0E1117] text-[#E8ECF4]">
@@ -119,20 +181,40 @@ export default function App() {
 
       {/* ── Hero ── */}
       <section className="relative pt-16 min-h-screen flex flex-col">
-        <div
-          className="absolute inset-0 bg-[#0E1117]"
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1509390288171-ce2088f7d08e?w=1800&h=1080&fit=crop&auto=format')`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0E1117] via-[#0E1117]/80 to-[#0E1117]/30" />
+        <div className="absolute inset-0 overflow-hidden bg-[#0E1117]" aria-hidden="true">
+          {HERO_SLIDES.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              loading={i === 0 ? 'eager' : 'lazy'}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1500ms] ease-in-out ${
+                i === slide ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E1117]/95 via-[#0E1117]/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0E1117] via-transparent to-transparent" />
         </div>
 
-        <div className="relative z-10 flex-1 flex items-center max-w-7xl mx-auto px-6 py-24">
-          <div className="max-w-3xl">
+        {HERO_SLIDES.length > 1 && (
+          <div className="absolute z-20 right-6 bottom-32 hidden md:flex gap-2">
+            {HERO_SLIDES.map((src, i) => (
+              <button
+                key={src}
+                onClick={() => setSlide(i)}
+                aria-label={`Show background image ${i + 1}`}
+                aria-current={i === slide}
+                className={`h-[3px] transition-all duration-300 ${
+                  i === slide ? 'w-8 bg-[#F5A623]' : 'w-4 bg-[#8A95A8]/50 hover:bg-[#8A95A8]'
+                }`}
+              />
+            ))}
+          </div>
+        )}
+
+        <div className="relative z-10 flex-1 flex items-center w-full max-w-7xl mx-auto px-6 py-24">
+          <div className="max-w-2xl text-left">
             <div className="flex items-center gap-3 mb-8">
               <div className="w-10 h-[2px] bg-[#F5A623]" />
               <span className="text-[#F5A623] text-xs tracking-[0.3em] uppercase font-medium">GJS Group · Yellow Space International</span>
@@ -230,6 +312,63 @@ export default function App() {
               </div>
             ))}
           </div>
+
+          {/* Automation portfolio */}
+          <div id="automation" className="mt-24 scroll-mt-20">
+            <div className="flex items-start justify-between flex-wrap gap-8 mb-12">
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-8 h-[2px] bg-[#F5A623]" />
+                  <span className="text-[#F5A623] text-xs tracking-[0.3em] uppercase">Intelligent Systems</span>
+                </div>
+                <h2
+                  style={{ fontFamily: 'Barlow Condensed, sans-serif' }}
+                  className="text-5xl md:text-6xl font-extrabold uppercase text-white leading-none"
+                >
+                  Automation
+                </h2>
+              </div>
+              <p className="text-[#8A95A8] max-w-sm text-sm leading-relaxed self-end">
+                Intelligent control from the grid to the factory floor to the buildings we live and work in — designed, supplied, integrated and commissioned by our engineers.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {AUTOMATION.map(a => (
+                <div
+                  key={a.title}
+                  className="group bg-[#161B25] border border-[#2C3547] hover:border-[#F5A623]/60 transition-colors duration-300 flex flex-col"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#2C3547]">
+                    <img
+                      src={a.img}
+                      alt={a.alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#161B25] via-transparent to-transparent" />
+                  </div>
+                  <div className="p-8 flex-1 flex flex-col">
+                    <h3
+                      style={{ fontFamily: 'Barlow Condensed, sans-serif' }}
+                      className="text-2xl font-bold uppercase text-white mb-3 tracking-wide group-hover:text-[#F5A623] transition-colors duration-300"
+                    >
+                      {a.title}
+                    </h3>
+                    <p className="text-[#8A95A8] text-sm leading-relaxed mb-6">{a.desc}</p>
+                    <ul className="mt-auto flex flex-col gap-2">
+                      {a.points.map(p => (
+                        <li key={p} className="flex items-center gap-3 text-[#E8ECF4] text-sm">
+                          <span className="w-1.5 h-1.5 bg-[#F5A623] flex-shrink-0" />
+                          {p}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -276,14 +415,36 @@ export default function App() {
             </div>
 
             <div className="relative">
-              <div
-                className="w-full aspect-[4/5] bg-[#2C3547]"
-                style={{
-                  backgroundImage: `url('https://images.unsplash.com/photo-1578776349090-de61da00ff1a?w=800&h=1000&fit=crop&auto=format')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                }}
-              />
+              <div className="relative w-full aspect-[4/5] bg-[#2C3547] overflow-hidden">
+                {ABOUT_SLIDES.map((src, i) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1500ms] ease-in-out ${
+                      i === aboutSlide ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                ))}
+
+                {ABOUT_SLIDES.length > 1 && (
+                  <div className="absolute z-10 right-4 bottom-4 flex gap-2">
+                    {ABOUT_SLIDES.map((src, i) => (
+                      <button
+                        key={src}
+                        onClick={() => setAboutSlide(i)}
+                        aria-label={`Show about image ${i + 1}`}
+                        aria-current={i === aboutSlide}
+                        className={`h-[3px] transition-all duration-300 ${
+                          i === aboutSlide ? 'w-8 bg-[#F5A623]' : 'w-4 bg-white/50 hover:bg-white'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className="absolute -bottom-6 -left-6 bg-[#F5A623] p-6 w-48">
                 <div
                   style={{ fontFamily: 'Barlow Condensed, sans-serif' }}
@@ -352,7 +513,7 @@ export default function App() {
             Sectors We Serve
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
             {[
               {
                 label: 'Power Infrastructure',
@@ -369,8 +530,23 @@ export default function App() {
                 img: 'https://images.unsplash.com/photo-1659290542203-526261ddd9e9?w=600&h=400&fit=crop&auto=format',
                 alt: 'Industrial chimney stacks construction',
               },
+              {
+                label: 'Industrial Automation',
+                img: industrialAutomationImg,
+                alt: 'Industrial electrical control and switchgear room',
+              },
+              {
+                label: 'Smart Buildings',
+                img: buildingAutomationImg,
+                alt: 'Smart building control panel on a wall',
+              },
             ].map((item, i) => (
-              <div key={i} className="relative group overflow-hidden aspect-[4/3] bg-[#2C3547]">
+              <div
+                key={i}
+                className={`relative group overflow-hidden aspect-[4/3] bg-[#2C3547] ${
+                  i < 3 ? 'md:col-span-2' : 'md:col-span-3 md:aspect-[16/9]'
+                }`}
+              >
                 <img
                   src={item.img}
                   alt={item.alt}
