@@ -1,20 +1,33 @@
 import { useState, type FormEvent } from 'react'
 
-const COMPANY = 'Yellow Space International Contracting and Consultants Private Limited'
-const ADDRESS_LINES = [
-  '#1/55-C, M.S.K.S Nagar,',
-  'Velipattinam Post,',
-  'Ramanathapuram – 623504,',
-  'Tamil Nadu, India.',
+const mapUrl = (query: string) =>
+  'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query)
+
+// The first office's phone receives enquiries sent from the form.
+const OFFICES = [
+  {
+    label: 'Registered Office · India',
+    company: 'Yellow Space International Contracting and Consultants Private Limited',
+    address: ['#1/55-C, M.S.K.S Nagar,', 'Velipattinam Post,', 'Ramanathapuram – 623504,', 'Tamil Nadu, India.'],
+    map: mapUrl('M.S.K.S Nagar, Velipattinam, Ramanathapuram 623504, Tamil Nadu, India'),
+    phone: { display: '+91 90425 49528', digits: '919042549528' },
+  },
+  {
+    label: 'Corporate Office · India',
+    company: 'Yellow Space International Contracting and Consultants Private Limited',
+    address: ['3/3000, MS Tower, VOC Street,', 'Opp. EB Office, Rameshwaram Road,', 'Ramanathapuram – 623504,', 'Tamil Nadu, India.'],
+    // Exact pin supplied by GJS (https://maps.app.goo.gl/mbFJbPL46B6h5CSy9)
+    map: mapUrl('9.358198,78.841936'),
+    phone: { display: '+91 90425 49528', digits: '919042549528' },
+  },
+  {
+    label: 'Branch Office · Oman',
+    company: 'Yellow Space Projects SPC',
+    address: ['Shop No. 15, Block 242, Way 2404,', 'Building No. 229, Azaiba,', 'Muscat Governorate,', 'Sultanate of Oman.'],
+    map: mapUrl('Building 229, Way 2404, Azaiba, Muscat, Oman'),
+    phone: { display: '+968 9191 2744', digits: '96891912744' },
+  },
 ]
-// The first number receives enquiries sent from the form.
-const PHONES = [
-  { country: 'India', display: '+91 90425 49528', digits: '919042549528' },
-  { country: 'Oman', display: '+968 9191 2744', digits: '96891912744' },
-]
-const MAP_URL =
-  'https://www.google.com/maps/search/?api=1&query=' +
-  encodeURIComponent('M.S.K.S Nagar, Velipattinam, Ramanathapuram 623504, Tamil Nadu, India')
 
 const display = { fontFamily: 'Barlow Condensed, sans-serif' }
 
@@ -56,7 +69,7 @@ export default function ContactSection({ serviceOptions }: Props) {
       'Requirement details:',
       form.message,
     ].join('\n')
-    window.open(`https://wa.me/${PHONES[0].digits}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
+    window.open(`https://wa.me/${OFFICES[0].phone.digits}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
   }
 
   return (
@@ -95,7 +108,7 @@ export default function ContactSection({ serviceOptions }: Props) {
               </div>
               <div>
                 <label htmlFor="enq-phone" className={labelClass}>Phone *</label>
-                <input id="enq-phone" type="tel" required autoComplete="tel" value={form.phone} onChange={update('phone')} className={inputClass} placeholder="+91 ..." />
+                <input id="enq-phone" type="tel" required autoComplete="tel" value={form.phone} onChange={update('phone')} className={inputClass} placeholder="+91 / +968 ..." />
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="enq-service" className={labelClass}>Service Required</label>
@@ -131,65 +144,60 @@ export default function ContactSection({ serviceOptions }: Props) {
             </form>
           </div>
 
-          {/* Registered office */}
-          <div className="lg:col-span-2">
-            <div className="bg-[#0E1117] border border-[#2C3547] p-8 lg:mt-[4.5rem]">
-              <h3 style={display} className="text-2xl font-bold uppercase text-white tracking-wide mb-1">
-                Registered Office
-              </h3>
-              <div className="w-8 h-[2px] bg-[#F5A623] mb-6" />
-              <p className="text-[#E8ECF4] text-sm font-semibold leading-relaxed mb-8">{COMPANY}</p>
+          {/* Offices */}
+          <div className="lg:col-span-2 flex flex-col gap-6 lg:mt-[4.5rem]">
+            {OFFICES.map(o => (
+              <div key={o.label} className="bg-[#0E1117] border border-[#2C3547] p-8">
+                <h3 style={display} className="text-2xl font-bold uppercase text-white tracking-wide mb-1">
+                  {o.label}
+                </h3>
+                <div className="w-8 h-[2px] bg-[#F5A623] mb-5" />
+                <p className="text-[#E8ECF4] text-sm font-semibold leading-relaxed mb-6">{o.company}</p>
 
-              <div className="flex gap-4 mb-8">
-                <div className="w-10 h-10 bg-[#F5A623] flex-shrink-0 flex items-center justify-center">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1117" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 22s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13z" />
-                    <circle cx="12" cy="9" r="2.5" />
-                  </svg>
+                <div className="flex gap-4 mb-6">
+                  <div className="w-10 h-10 bg-[#F5A623] flex-shrink-0 flex items-center justify-center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1117" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 22s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13z" />
+                      <circle cx="12" cy="9" r="2.5" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="text-[#8A95A8] text-xs tracking-widest uppercase mb-1">Address</div>
+                    <address className="not-italic text-[#E8ECF4] text-sm leading-relaxed">
+                      {o.address.map(line => (
+                        <div key={line}>{line}</div>
+                      ))}
+                    </address>
+                    <a href={o.map} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[#F5A623] text-xs tracking-widest uppercase hover:text-[#FFD07B]">
+                      View on map →
+                    </a>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-[#8A95A8] text-xs tracking-widest uppercase mb-1">Address</div>
-                  <address className="not-italic text-[#E8ECF4] text-sm leading-relaxed">
-                    {ADDRESS_LINES.map(line => (
-                      <div key={line}>{line}</div>
-                    ))}
-                  </address>
-                  <a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[#F5A623] text-xs tracking-widest uppercase hover:text-[#FFD07B]">
-                    View on map →
-                  </a>
-                </div>
-              </div>
 
-              <div className="flex gap-4">
-                <div className="w-10 h-10 bg-[#F5A623] flex-shrink-0 flex items-center justify-center">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1117" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="6" y="2" width="12" height="20" rx="2" />
-                    <line x1="11" y1="18" x2="13" y2="18" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-[#8A95A8] text-xs tracking-widest uppercase mb-2">Mobile</div>
-                  <div className="flex flex-col gap-4">
-                    {PHONES.map(p => (
-                      <div key={p.digits}>
-                        <div className="text-[#8A95A8] text-[11px] uppercase tracking-widest">{p.country}</div>
-                        <a href={`tel:+${p.digits}`} className="text-[#E8ECF4] text-sm hover:text-[#F5A623] transition-colors duration-200">
-                          {p.display}
-                        </a>
-                        <a
-                          href={`https://wa.me/${p.digits}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ml-3 text-[#F5A623] text-xs tracking-widest uppercase hover:text-[#FFD07B]"
-                        >
-                          WhatsApp →
-                        </a>
-                      </div>
-                    ))}
+                <div className="flex gap-4">
+                  <div className="w-10 h-10 bg-[#F5A623] flex-shrink-0 flex items-center justify-center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1117" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="6" y="2" width="12" height="20" rx="2" />
+                      <line x1="11" y1="18" x2="13" y2="18" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="text-[#8A95A8] text-xs tracking-widest uppercase mb-1">Mobile</div>
+                    <a href={`tel:+${o.phone.digits}`} className="text-[#E8ECF4] text-sm hover:text-[#F5A623] transition-colors duration-200">
+                      {o.phone.display}
+                    </a>
+                    <a
+                      href={`https://wa.me/${o.phone.digits}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-3 text-[#F5A623] text-xs tracking-widest uppercase hover:text-[#FFD07B]"
+                    >
+                      WhatsApp →
+                    </a>
                   </div>
                 </div>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
