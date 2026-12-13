@@ -626,7 +626,7 @@ export default function App() {
                 <span style={{ fontFamily: 'Barlow Condensed, sans-serif' }} className="font-bold text-white text-base tracking-widest uppercase">GJS Group</span>
               </div>
               <p className="text-[#8A95A8] text-xs">Yellow Space International Contracting and Consultants Pvt. Ltd.</p>
-              <p className="text-[#8A95A8] text-xs mt-0.5">Ramanathapuram, Tamil Nadu, India</p>
+              <p className="text-[#8A95A8] text-xs mt-0.5">Ramanathapuram, Tamil Nadu, India · Azaiba, Muscat, Oman</p>
               <p className="text-[#8A95A8] text-xs mt-0.5">
                 <a href="tel:+919042549528" className="hover:text-[#F5A623]">India +91 90425 49528</a>
                 {' · '}
