@@ -1,0 +1,27 @@
+# Apache / LiteSpeed settings for gjsgroup.co.in (copied into dist/ on every build)
+
+DirectoryIndex index.html
+Options -Indexes
+
+RewriteEngine On
+
+# Always use HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Old site pages -> matching section of the new one-page site
+RewriteRule ^index\.php$ / [R=301,L]
+RewriteRule ^about-us\.php$ /#about [R=301,L,NE]
+RewriteRule ^contact\.php$ /#contact [R=301,L,NE]
+RewriteRule ^project\.php$ /#projects [R=301,L,NE]
+RewriteRule ^(electrical-products|engineering-consulting|epc-electro-mechanical-contracts|panel-manufacturing|project-management-services|solar-plants|third-party-inspection)\.php$ /#services [R=301,L,NE]
+
+# Cache built assets (their file names change on every build)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|png|jpe?g|webp|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
