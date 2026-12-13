@@ -1,0 +1,12 @@
+# Netlify redirects: old gjsgroup.co.in pages -> sections of the new one-page site
+/index.php                              /            301
+/about-us.php                           /#about      301
+/contact.php                            /#contact    301
+/project.php                            /#projects   301
+/electrical-products.php                /#services   301
+/engineering-consulting.php             /#services   301
+/epc-electro-mechanical-contracts.php   /#services   301
+/panel-manufacturing.php                /#services   301
+/project-management-services.php       /#services   301
+/solar-plants.php                       /#services   301
+/third-party-inspection.php             /#services   301
